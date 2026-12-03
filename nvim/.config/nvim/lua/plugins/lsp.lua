@@ -173,6 +173,15 @@ return {
       vim.lsp.enable({ "fish_lsp" })
       vim.lsp.enable({ "lua_ls" })
 
+      -- Roc 0.1+ ships its own language server; `roc` comes from per-project
+      -- direnv/flake shells, so it's resolved from PATH.
+      vim.lsp.config("roc_ls", {
+        cmd = { "roc", "experimental-lsp" },
+        filetypes = { "roc" },
+        root_markers = { "main.roc", ".git" },
+      })
+      vim.lsp.enable({ "roc_ls" })
+
       require("mason-lspconfig").setup({
         ensure_installed = {}, -- explicitly set to an empty table, installs handled in nix
         automatic_installation = false,
