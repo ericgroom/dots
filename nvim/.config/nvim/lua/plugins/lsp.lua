@@ -216,6 +216,26 @@ return {
       },
       signature = { enabled = true },
       cmdline = { enabled = true },
+      sources = {
+        providers = {
+          lsp = {
+            -- Some servers (e.g. `roc experimental-lsp`) send JSON nulls (vim.NIL) for
+            -- optional fields like insertText. vim.NIL is truthy, so blink uses it as the
+            -- edit text and errors on accept. Drop the nulls so the label is used instead.
+            transform_items = function(_, items)
+              for _, item in ipairs(items) do
+                for key, value in pairs(item) do
+                  if value == vim.NIL then item[key] = nil end
+                end
+                if item.textEdit and item.textEdit.newText == vim.NIL then
+                  item.textEdit.newText = item.label
+                end
+              end
+              return items
+            end,
+          },
+        },
+      },
     },
   },
 }
